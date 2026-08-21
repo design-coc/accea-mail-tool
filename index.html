@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アクセア入稿メール作成</title>
+<style>
+  :root{
+    --bg:#f6f5f0;
+    --panel:#ffffff;
+    --panel-soft:#faf9f5;
+    --ink:#333333;
+    --sub:#7a7770;
+    --line:#e2ddd2;
+    --accent:#363434;
+    --accent-soft:#ece9e1;
+    --required:#9c4b3f;
+    --mono:'SF Mono',Consolas,'Courier New',monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Hiragino Sans','Yu Gothic UI','Noto Sans JP',sans-serif;
+    line-height:1.6;
+  }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+  h1{
+    font-size:20px;
+    font-weight:700;
+    margin:0 0 4px;
+    letter-spacing:0.02em;
+  }
+  .lead{
+    color:var(--sub);
+    font-size:13px;
+    margin:0 0 22px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+  }
+  @media(max-width:920px){
+    .grid{grid-template-columns:1fr;}
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 22px;
+  }
+  .panel h2{
+    font-size:13px;
+    font-weight:700;
+    margin:0 0 14px;
+    color:var(--accent);
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+  }
+  .panel-header-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin:0 0 14px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+  }
+  .panel-header-row h2{
+    margin:0;
+    border-bottom:none;
+    padding-bottom:0;
+  }
+  .panel-edit-btn{
+    flex-shrink:0;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--sub);
+    font-size:11px;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:999px;
+    cursor:pointer;
+  }
+  .panel-edit-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .panel-edit-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .panel-edit-btn.small{font-size:10px;padding:2px 8px;}
+  .field-label-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;}
+  .field-label-row .field-label{margin-bottom:0;}
+  .field{
+    margin-bottom:14px;
+  }
+  .field:last-child{margin-bottom:0;}
+  label.field-label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:5px;
+  }
+  input[type=text], input[type=number], input[type=tel], textarea, select{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:13px;
+    font-family:inherit;
+    background:#fff;
+    color:var(--ink);
+  }
+  select{
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+    padding-right:30px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%237a7770' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 10px center;
+    background-size:10px 6px;
+    text-overflow:ellipsis;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  input:focus, textarea:focus, select:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  textarea{resize:vertical;min-height:56px;}
+  .stepper{display:flex;align-items:stretch;}
+  .stepper input[type=number]{
+    text-align:center;
+    border-radius:0;
+    padding-left:4px;
+    padding-right:4px;
+    -moz-appearance:textfield;
+  }
+  .stepper input[type=number]::-webkit-outer-spin-button,
+  .stepper input[type=number]::-webkit-inner-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+  }
+  .stepper-btn{
+    flex-shrink:0;
+    width:32px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .stepper-btn:first-child{border-radius:6px 0 0 6px; border-right:none;}
+  .stepper-btn:last-child{border-radius:0 6px 6px 0; border-left:none;}
+  .stepper-btn:hover{background:var(--accent-soft);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+  fieldset{border:none;padding:0;margin:0;}
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    padding:6px 0;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .opt input{width:auto;margin-top:3px;flex-shrink:0;}
+  .opt .opt-text{flex:1;}
+  .sub-inputs{
+    margin:4px 0 4px 0;
+    padding-left:10px;
+    border-left:2px solid var(--accent-soft);
+    display:none;
+  }
+  .sub-inputs.show{display:block;}
+  .sub-inputs .field{margin-bottom:8px;}
+  .hint{font-size:11px;color:var(--sub);margin-top:3px;}
+  .size-toggle{display:flex;gap:6px;margin-bottom:8px;}
+  .size-toggle button{
+    flex:1;
+    padding:6px;
+    font-size:12px;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:6px;
+    cursor:pointer;
+    color:var(--sub);
+  }
+  .size-toggle button.active{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+  }
+  .output-panel{position:sticky;top:20px;}
+  .output-actions{display:flex;gap:8px;margin-bottom:12px;}
+  .btn{
+    flex:1;
+    padding:10px 12px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    transition:opacity .15s;
+  }
+  .btn:hover{opacity:0.85;}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+  #subject-preview{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+    color:var(--sub);
+    margin-bottom:8px;
+    padding:6px 6px 6px 10px;
+    background:var(--accent-soft);
+    border-radius:6px;
+  }
+  #subject-text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .subject-actions{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+  .subject-copy-btn{
+    flex-shrink:0;
+    border:1px solid var(--line);
+    background:#fff;
+    cursor:pointer;
+    font-size:11px;
+    font-weight:600;
+    color:var(--sub);
+    padding:3px 8px;
+    border-radius:4px;
+  }
+  .subject-copy-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,0,0,0.06);}
+  #output{
+    white-space:pre-wrap;
+    font-family:var(--mono);
+    font-size:12.5px;
+    line-height:1.7;
+    background:var(--panel-soft);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px;
+    max-height:calc(100vh - 220px);
+    overflow-y:auto;
+  }
+  .copied-msg{
+    font-size:12px;
+    color:var(--accent);
+    font-weight:600;
+    margin-left:4px;
+    opacity:0;
+    transition:opacity .2s;
+  }
+  .copied-msg.show{opacity:1;}
+  .required-mark{color:var(--required);font-weight:700;}
+
+  .item-block{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:14px 16px;
+    margin-bottom:14px;
+    background:var(--panel-soft);
+  }
+  .item-block:last-child{margin-bottom:0;}
+  .item-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .item-title{
+    font-size:12px;
+    font-weight:700;
+    color:var(--accent);
+  }
+  .remove-btn{
+    font-size:11px;
+    color:var(--sub);
+    background:none;
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:3px 8px;
+    cursor:pointer;
+  }
+  .remove-btn:hover{color:var(--accent);border-color:var(--accent);}
+  .add-item-btn{
+    width:100%;
+    padding:10px;
+    border:1px dashed var(--accent);
+    background:var(--accent-soft);
+    color:var(--accent);
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:4px;
+  }
+  .add-item-btn:hover{opacity:0.85;}
+
+  .step-section{display:none;}
+  .step-section.revealed{display:block; margin-bottom:14px;}
+  .step-section.revealed:last-child{margin-bottom:0;}
+  .step-summary{display:none;}
+  .step-section[data-completed="true"] .step-summary{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    padding:7px 10px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:12px;
+    margin-bottom:8px;
+  }
+  .step-summary-label{font-weight:600;color:var(--ink);flex-shrink:0;}
+  .step-summary-value{flex:1;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .step-summary-edit{font-size:11px;color:var(--accent);font-weight:600;flex-shrink:0;}
+  .step-section.collapsed .step-summary{opacity:0.6;transition:opacity .15s;}
+  .step-section.collapsed .step-summary:hover{opacity:1;}
+  .step-section.collapsed .step-body{display:none;}
+  .step-section:not(.collapsed) .step-body{
+    background:var(--panel);
+    border-left:3px solid var(--accent);
+    border-radius:0 6px 6px 0;
+    padding:14px 14px 14px 12px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.05);
+  }
+  .step-next-btn{
+    margin-top:8px;
+    padding:8px 16px;
+    border:none;
+    border-radius:6px;
+    background:var(--accent);
+    color:#fff;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .step-next-btn:hover{opacity:0.85;}
+
+  .option-manager{margin-top:8px;}
+  .add-option-btn{
+    width:100%;
+    padding:7px;
+    border:1px dashed var(--line);
+    background:#fff;
+    color:var(--sub);
+    border-radius:6px;
+    font-size:12px;
+    cursor:pointer;
+  }
+  .add-option-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .option-form{
+    display:none;
+    margin-top:8px;
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--panel-soft);
+  }
+  .option-form.show{display:block;}
+  .option-form .field{margin-bottom:8px;}
+  .option-hint{font-size:11px;color:var(--sub);margin:0 0 8px;}
+  .option-form-actions{display:flex;gap:8px;}
+  .option-form-actions .btn{flex:none;padding:6px 12px;font-size:12px;}
+  .option-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;margin-bottom:8px;}
+  .option-list:empty{margin-bottom:0;}
+  .paper-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;margin-bottom:8px;}
+  .paper-list:empty{margin-bottom:0;}
+  .option-chip{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    padding:3px 4px 3px 10px;
+    background:var(--accent-soft);
+    color:var(--accent);
+    border-radius:999px;
+    font-size:11px;
+  }
+  .option-chip button{
+    border:none;
+    background:none;
+    color:var(--required);
+    font-weight:600;
+    cursor:pointer;
+    font-size:12px;
+    padding:2px 5px;
+    line-height:1;
+  }
+  .option-chip button:hover{opacity:0.6;}
+  .option-chip .chip-move-btn{
+    color:var(--accent);
+    font-weight:400;
+    padding:2px 3px;
+  }
+  .option-chip .chip-move-btn:disabled{opacity:0.25;cursor:default;}
+  .option-chip .chip-move-btn:disabled:hover{opacity:0.25;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>アクセア 入稿メール作成</h1>
+  <p class="lead">項目を追加すると1通のメールに複数の入稿データをまとめて記載できます。右側にメール文面がリアルタイムで生成されます。</p>
+
+  <div class="grid">
+    <!-- LEFT: FORM -->
+    <div>
+
+      <div class="panel">
+        <h2>宛先・共通情報</h2>
+        <div class="field">
+          <label class="field-label">宛先のお名前 <span class="required-mark">*</span></label>
+          <input type="text" id="toName" placeholder="例：大杉" value="大杉">
+        </div>
+        <div class="field">
+          <label class="field-label">差出人のお名前（〜です、の部分）</label>
+          <input type="text" id="senderShortName" value="吉岡">
+        </div>
+        <div class="field">
+          <label class="field-label">入稿データ ダウンロードURL（gigafile）<span class="required-mark">*</span></label>
+          <input type="text" id="gigaUrl" placeholder="https://xx.gigafile.nu/xxxxxxxx">
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h2>入稿データ項目</h2>
+        <div id="itemsContainer"></div>
+        <button type="button" class="add-item-btn" onclick="addItem()">＋ 入稿データを追加</button>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <div class="panel-header-row">
+          <h2>経費部門</h2>
+          <button type="button" class="panel-edit-btn" onclick="toggleDeptManager(this)">経費部門を編集</button>
+        </div>
+        <select id="deptGroup"></select>
+        <div class="sub-inputs" id="deptOtherWrap">
+          <div class="field"><input type="text" id="deptOtherText" placeholder="経費部門名"></div>
+        </div>
+        <div class="option-manager" data-target="dept" id="deptOptionManager" style="display:none;">
+          <div class="option-list"></div>
+          <button type="button" class="add-option-btn" onclick="toggleOptionForm(this)">＋ 新しい経費部門を追加</button>
+          <div class="option-form"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h2>受け取り方法</h2>
+        <div id="receiveGroup">
+        <fieldset>
+          <label class="opt"><input type="radio" name="receive" value="pickup"><span class="opt-text">店頭受け取り</span></label>
+        </fieldset>
+        <div class="sub-inputs" id="pickupWrap">
+          <div class="field"><label class="field-label">店舗名</label><input type="text" id="pickupStore"></div>
+          <div class="field"><label class="field-label">日時</label><input type="text" id="pickupDatetime"></div>
+        </div>
+        <fieldset>
+          <label class="opt"><input type="radio" name="receive" value="mail" checked><span class="opt-text">郵送</span></label>
+        </fieldset>
+        </div>
+        <div class="sub-inputs show" id="mailWrap">
+          <div class="field"><label class="field-label">送付先住所</label><input type="text" id="mailAddress" placeholder="〒000-0000 住所"></div>
+          <div class="field"><label class="field-label">宛名</label><input type="text" id="mailToName" placeholder="例：ANA FESTA 羽田北バスランギフト店"></div>
+          <div class="field"><label class="field-label">電話番号</label><input type="tel" id="mailTel" placeholder="000-0000-0000"></div>
+          <div class="field"><label class="field-label">希望お届け日</label><input type="text" id="mailDate" placeholder="例：最短"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h2>備考</h2>
+        <div class="field">
+          <textarea id="notes" placeholder="任意"></textarea>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div class="output-panel">
+      <div class="panel">
+        <h2>プレビュー</h2>
+        <div id="subject-preview">
+          <span id="subject-text"></span>
+          <span class="subject-actions">
+            <span class="copied-msg" id="subjectCopiedMsg">コピーしました</span>
+            <button type="button" class="subject-copy-btn" onclick="copySubject()" title="件名をコピー">コピー</button>
+          </span>
+        </div>
+        <div class="output-actions">
+          <button class="btn primary" onclick="copyEmail()">📋 本文をコピー<span class="copied-msg" id="copiedMsg">コピーしました</span></button>
+          <button class="btn" onclick="openGmail()">✉️ Gmailで下書きを開く</button>
+        </div>
+        <div id="output"></div>
+        <p class="hint" style="margin-top:10px;">「Gmailで下書きを開く」はGoogleアカウント認証なしで、Gmailの作成画面にURL経由で件名・本文を引き継ぎます。項目数が多く本文が非常に長い場合はブラウザのURL長制限で一部切れることがあるため、その場合は「本文をコピー」をご利用ください。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   設定エリア：この中の配列に1行追加すると、フォームの選択肢が増えます。
+   ================================================================ */
+
+// 仕様プルダウンの選択肢（papersはその仕様で選べる用紙の一覧。複数書けます）
+const SPEC_OPTIONS = [
+  {value:'パネル3mm・片面カラー', papers:['塩ビマット']},
+  {value:'パネル5mm・片面カラー（A3以下）', papers:['上質紙','コート紙']},
+  {value:'パネル5mm・両面カラー（A3以下）', papers:['上質紙','コート紙']},
+  {value:'パネル7mm・片面カラー（ポスターサイズ）', papers:['厚手マット紙','光沢紙','半光沢紙']},
+  {value:'パネル7mm・両面カラー（ポスターサイズ）', papers:['厚手マット紙','光沢紙','半光沢紙']},
+  {value:'切り抜きパネル5mm・片面カラー', papers:['上質紙','コート紙']},
+  {value:'厚手ラミネート光沢・250ミクロン・片面カラー', papers:['コート110kg']},
+  {value:'厚手ラミネート光沢・250ミクロン・両面カラー', papers:['コート110kg']},
+  {value:'厚手ラミネート光沢・100ミクロン・片面カラー', papers:['コート110kg']},
+  {value:'厚手ラミネート光沢・100ミクロン・両面カラー', papers:['コート110kg']}
+];
+
+// 経費部門の選択肢（「その他」は自動で末尾に追加されます）
+const DEPT_OPTIONS = [
+  'FD.常設',
+  'S&H.本部',
+  'S&H.催事',
+  'S&H.EC',
+  'S&H.B2B卸',
+  'S&H.海外',
+  'S&H.常設',
+  'RC.本部',
+  'RC.催事',
+  'RC.EC',
+  'RC.B2B卸',
+  'RC.海外',
+  'RC.常設(東京駅)',
+  'RC.常設(博多駅)',
+  'CW.本部',
+  'CW.催事',
+  'CW.EC',
+  'CW.B2B卸',
+  'CW.海外',
+  'CW.常設',
+  'FD.本部',
+  'FD.催事',
+  'FD.EC',
+  'FD.B2B卸',
+  'FD.海外',
+  '管理部',
+  '本部その他'
+];
+const DEFAULT_DEPT = 'RC.B2B卸';
+
+/* ----------------------------------------------------------------
+   画面から追加できる項目（この端末のブラウザに保存されます）
+   ---------------------------------------------------------------- */
+const CUSTOM_STORAGE_KEY = 'acceaCustomOptions_v1';
+
+const CUSTOM_FIELDS = {
+  spec: [
+    {key:'value', label:'仕様', placeholder:'例：片面カラー、UVラミネート加工'}
+  ],
+  dept: [
+    {key:'value', label:'部門名', placeholder:'例：EC.催事'}
+  ]
+};
+const CUSTOM_LABEL_KEY = {spec:'value', dept:'value'};
+
+function loadCustomOptions(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY)) || {};
+    return {
+      spec: parsed.spec || [],
+      dept: parsed.dept || [],
+      hidden: {
+        spec: (parsed.hidden && parsed.hidden.spec) || [],
+        dept: (parsed.hidden && parsed.hidden.dept) || []
+      },
+      order: {
+        spec: (parsed.order && parsed.order.spec) || [],
+        dept: (parsed.order && parsed.order.dept) || []
+      },
+      paperAdditions: parsed.paperAdditions || {},
+      paperHidden: parsed.paperHidden || {},
+      paperOrder: parsed.paperOrder || {}
+    };
+  }catch(e){
+    return {spec:[], dept:[], hidden:{spec:[], dept:[]}, order:{spec:[], dept:[]}, paperAdditions:{}, paperHidden:{}, paperOrder:{}};
+  }
+}
+function saveCustomOptionsToStorage(){
+  try{
+    localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(customOptions));
+  }catch(e){
+    console.warn('カスタム項目の保存に失敗しました（プライベートブラウズ等でlocalStorageが使えない可能性があります）', e);
+  }
+}
+function makeOptionId(){
+  return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+
+let customOptions = loadCustomOptions();
+let itemCounter = 0;
+
+function getEffectiveSpecOrder(){
+  const visibleBuiltins = SPEC_OPTIONS.map(o=>o.value).filter(v=>!customOptions.hidden.spec.includes(v));
+  const customValues = customOptions.spec.map(o=>o.value);
+  const defaultOrder = visibleBuiltins.concat(customValues);
+  const stored = customOptions.order.spec || [];
+  const ordered = stored.filter(v=>defaultOrder.includes(v));
+  defaultOrder.forEach(v=>{ if(!ordered.includes(v)) ordered.push(v); });
+  return ordered;
+}
+
+function buildSpecOptionsHTML(){
+  const options = getEffectiveSpecOrder().map(v=>`<option value="${escapeAttr(v)}">${v}</option>`).join('');
+  return options + `<option value="__other__">その他</option>`;
+}
+
+function getFirstVisibleSpec(){
+  const order = getEffectiveSpecOrder();
+  return order.length ? order[0] : '__other__';
+}
+
+function moveSpecOption(value, direction){
+  const order = getEffectiveSpecOrder();
+  const idx = order.indexOf(value);
+  const swapIdx = idx + direction;
+  if(idx === -1 || swapIdx < 0 || swapIdx >= order.length) return;
+  [order[idx], order[swapIdx]] = [order[swapIdx], order[idx]];
+  customOptions.order.spec = order;
+  saveCustomOptionsToStorage();
+  refreshOptionUI('spec');
+}
+
+function getPapersForSpec(specValue){
+  let base = [];
+  const builtin = SPEC_OPTIONS.find(o=>o.value===specValue);
+  if(builtin){
+    base = builtin.papers.slice();
+  } else {
+    const custom = customOptions.spec.find(o=>o.value===specValue);
+    if(custom && custom.paper) base = custom.paper.slice();
+  }
+  const added = customOptions.paperAdditions[specValue] || [];
+  const hidden = customOptions.paperHidden[specValue] || [];
+  const defaultList = [...new Set(base.concat(added))].filter(p=>!hidden.includes(p));
+  const stored = customOptions.paperOrder[specValue] || [];
+  const ordered = stored.filter(p=>defaultList.includes(p));
+  defaultList.forEach(p=>{ if(!ordered.includes(p)) ordered.push(p); });
+  return ordered;
+}
+
+function movePaperOption(specValue, paperValue, direction){
+  const order = getPapersForSpec(specValue);
+  const idx = order.indexOf(paperValue);
+  const swapIdx = idx + direction;
+  if(idx === -1 || swapIdx < 0 || swapIdx >= order.length) return;
+  [order[idx], order[swapIdx]] = [order[swapIdx], order[idx]];
+  customOptions.paperOrder[specValue] = order;
+  saveCustomOptionsToStorage();
+  refreshAllPapersForSpec(specValue);
+}
+
+function buildPaperOptionsHTML(papers){
+  return (papers || []).map(p=>`<option value="${escapeAttr(p)}">${escapeAttr(p)}</option>`).join('');
+}
+
+function escapeAttr(s){
+  return String(s).replace(/"/g,'&quot;');
+}
+
+function getEffectiveDeptOrder(){
+  const visibleBuiltins = DEPT_OPTIONS.filter(v=>!customOptions.hidden.dept.includes(v));
+  const customValues = customOptions.dept.map(o=>o.value);
+  const defaultOrder = visibleBuiltins.concat(customValues);
+  const stored = customOptions.order.dept || [];
+  const ordered = stored.filter(v=>defaultOrder.includes(v));
+  defaultOrder.forEach(v=>{ if(!ordered.includes(v)) ordered.push(v); });
+  return ordered;
+}
+
+function buildDeptOptionsHTML(){
+  const options = getEffectiveDeptOrder().map(v=>
+    `<option value="${escapeAttr(v)}" ${v===DEFAULT_DEPT?'selected':''}>${v}</option>`
+  ).join('');
+  return options + `<option value="__other__">その他</option>`;
+}
+
+function moveDeptOption(value, direction){
+  const order = getEffectiveDeptOrder();
+  const idx = order.indexOf(value);
+  const swapIdx = idx + direction;
+  if(idx === -1 || swapIdx < 0 || swapIdx >= order.length) return;
+  [order[idx], order[swapIdx]] = [order[swapIdx], order[idx]];
+  customOptions.order.dept = order;
+  saveCustomOptionsToStorage();
+  refreshOptionUI('dept');
+}
+
+function toggleDeptManager(btn){
+  const el = document.getElementById('deptOptionManager');
+  const hidden = el.style.display === 'none';
+  el.style.display = hidden ? '' : 'none';
+  btn.textContent = hidden ? '編集を閉じる' : '経費部門を編集';
+  btn.classList.toggle('active', hidden);
+}
+
+function toggleSpecManager(btn){
+  const el = btn.closest('.step-body').querySelector('.option-manager[data-target="spec"]');
+  const hidden = el.style.display === 'none';
+  el.style.display = hidden ? '' : 'none';
+  btn.textContent = hidden ? '編集を閉じる' : '仕様を編集';
+  btn.classList.toggle('active', hidden);
+}
+
+function togglePaperManager(btn){
+  const stepBody = btn.closest('.step-body');
+  const el = stepBody.querySelector('.paper-manager');
+  const hidden = el.style.display === 'none';
+  el.style.display = hidden ? '' : 'none';
+  btn.textContent = hidden ? '編集を閉じる' : '用紙を編集';
+  btn.classList.toggle('active', hidden);
+  if(hidden) renderPaperList(stepBody);
+}
+
+function togglePaperForm(btn){
+  const manager = btn.closest('.paper-manager');
+  const formEl = manager.querySelector('.paper-form');
+  if(formEl.classList.contains('show')){
+    formEl.classList.remove('show');
+    formEl.innerHTML = '';
+  } else {
+    formEl.innerHTML = `
+      <p class="option-hint">追加した用紙はこの端末のブラウザに保存されます（他の端末やブラウザには反映されません）。</p>
+      <div class="field"><input type="text" class="paper-form-input" placeholder="例：コート110kg"></div>
+      <div class="option-form-actions">
+        <button type="button" class="btn primary" onclick="savePaper(this)">保存</button>
+        <button type="button" class="btn" onclick="cancelPaperForm(this)">キャンセル</button>
+      </div>
+    `;
+    formEl.classList.add('show');
+  }
+}
+
+function cancelPaperForm(btn){
+  const formEl = btn.closest('.paper-form');
+  formEl.classList.remove('show');
+  formEl.innerHTML = '';
+}
+
+function savePaper(btn){
+  const stepBody = btn.closest('.step-body');
+  const specValue = stepBody.querySelector('.spec-select').value;
+  if(specValue === '__other__') return;
+  const input = btn.closest('.paper-form').querySelector('.paper-form-input');
+  const v = input.value.trim();
+  if(!v) return;
+  if(!customOptions.paperAdditions[specValue]) customOptions.paperAdditions[specValue] = [];
+  if(!customOptions.paperAdditions[specValue].includes(v)) customOptions.paperAdditions[specValue].push(v);
+  if(customOptions.paperHidden[specValue]){
+    customOptions.paperHidden[specValue] = customOptions.paperHidden[specValue].filter(p=>p!==v);
+  }
+  saveCustomOptionsToStorage();
+  const formEl = btn.closest('.paper-form');
+  formEl.classList.remove('show');
+  formEl.innerHTML = '';
+  refreshAllPapersForSpec(specValue);
+}
+
+function deletePaper(stepBody, paperValue){
+  const specValue = stepBody.querySelector('.spec-select').value;
+  if(customOptions.paperAdditions[specValue]){
+    customOptions.paperAdditions[specValue] = customOptions.paperAdditions[specValue].filter(p=>p!==paperValue);
+  }
+  if(!customOptions.paperHidden[specValue]) customOptions.paperHidden[specValue] = [];
+  if(!customOptions.paperHidden[specValue].includes(paperValue)) customOptions.paperHidden[specValue].push(paperValue);
+  saveCustomOptionsToStorage();
+  refreshAllPapersForSpec(specValue);
+}
+
+function renderPaperList(stepBody){
+  const specValue = stepBody.querySelector('.spec-select').value;
+  const listEl = stepBody.querySelector('.paper-list');
+  if(specValue === '__other__'){
+    listEl.innerHTML = '';
+    return;
+  }
+  const papers = getPapersForSpec(specValue);
+  listEl.innerHTML = papers.map((p, i)=>{
+    const upDisabled = i === 0 ? 'disabled' : '';
+    const downDisabled = i === papers.length - 1 ? 'disabled' : '';
+    return `<div class="option-chip" data-paper="${escapeAttr(p)}">
+      <button type="button" class="chip-move-btn" data-dir="-1" ${upDisabled} title="上へ移動">↑</button>
+      <button type="button" class="chip-move-btn" data-dir="1" ${downDisabled} title="下へ移動">↓</button>
+      <span>${escapeAttr(p)}</span>
+      <button type="button" class="paper-delete-btn" data-paper="${escapeAttr(p)}">削除</button>
+    </div>`;
+  }).join('');
+  listEl.querySelectorAll('.chip-move-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(btn.disabled) return;
+      const chip = btn.closest('.option-chip');
+      movePaperOption(specValue, chip.dataset.paper, parseInt(btn.dataset.dir));
+    });
+  });
+  listEl.querySelectorAll('.paper-delete-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>deletePaper(stepBody, btn.dataset.paper));
+  });
+}
+
+function refreshAllPapersForSpec(specValue){
+  document.querySelectorAll('.spec-select').forEach(sel=>{
+    if(sel.value !== specValue) return;
+    const stepBody = sel.closest('.step-body');
+    const paperSelect = stepBody.querySelector('.paper-select');
+    const prev = paperSelect.value;
+    const papers = getPapersForSpec(specValue);
+    paperSelect.innerHTML = buildPaperOptionsHTML(papers);
+    if(papers.includes(prev)) paperSelect.value = prev;
+    const paperManager = stepBody.querySelector('.paper-manager');
+    if(paperManager && paperManager.style.display !== 'none'){
+      renderPaperList(stepBody);
+    }
+  });
+  render();
+}
+
+function toggleOptionForm(btn){
+  const manager = btn.closest('.option-manager');
+  const type = manager.dataset.target;
+  const formEl = manager.querySelector('.option-form');
+  if(formEl.classList.contains('show')){
+    formEl.classList.remove('show');
+    formEl.innerHTML = '';
+  } else {
+    formEl.innerHTML = buildOptionFormHTML(type);
+    formEl.classList.add('show');
+  }
+}
+
+function buildOptionFormHTML(type){
+  const inputs = CUSTOM_FIELDS[type].map(f=>{
+    const control = f.multiline
+      ? `<textarea class="option-form-input" data-key="${f.key}" placeholder="${escapeAttr(f.placeholder)}" style="min-height:100px;"></textarea>`
+      : `<input type="text" class="option-form-input" data-key="${f.key}" placeholder="${escapeAttr(f.placeholder)}">`;
+    return `
+    <div class="field">
+      <label class="field-label">${f.label}</label>
+      ${control}
+    </div>
+  `;
+  }).join('');
+  return `
+    <p class="option-hint">追加した項目はこの端末のブラウザに保存されます（他の端末やブラウザには反映されません）。</p>
+    ${inputs}
+    <div class="option-form-actions">
+      <button type="button" class="btn primary" onclick="saveCustomOption(this,'${type}')">保存</button>
+      <button type="button" class="btn" onclick="cancelOptionForm(this)">キャンセル</button>
+    </div>
+  `;
+}
+
+function cancelOptionForm(btn){
+  const formEl = btn.closest('.option-form');
+  formEl.classList.remove('show');
+  formEl.innerHTML = '';
+}
+
+function saveCustomOption(btn, type){
+  const formEl = btn.closest('.option-form');
+  const entry = {id: makeOptionId()};
+  let hasValue = false;
+  formEl.querySelectorAll('.option-form-input').forEach(inp=>{
+    const key = inp.dataset.key;
+    const v = inp.value.trim();
+    const fieldDef = CUSTOM_FIELDS[type].find(f=>f.key===key);
+    entry[key] = (fieldDef && fieldDef.multi) ? v.split(',').map(s=>s.trim()).filter(Boolean) : v;
+    if(v) hasValue = true;
+  });
+  if(!hasValue) return;
+  customOptions[type].push(entry);
+  saveCustomOptionsToStorage();
+  formEl.classList.remove('show');
+  formEl.innerHTML = '';
+  refreshOptionUI(type);
+}
+
+function deleteCustomOption(type, id){
+  customOptions[type] = customOptions[type].filter(e=>e.id !== id);
+  saveCustomOptionsToStorage();
+  refreshOptionUI(type);
+}
+
+function hideBuiltinOption(type, index){
+  const value = type === 'spec' ? SPEC_OPTIONS[index].value : DEPT_OPTIONS[index];
+  if(!customOptions.hidden[type].includes(value)){
+    customOptions.hidden[type].push(value);
+    saveCustomOptionsToStorage();
+  }
+  refreshOptionUI(type);
+}
+
+function renderReorderableChips(listEl, order, builtinValues, customList, moveFn, type){
+  listEl.innerHTML = order.map((v, i)=>{
+    const builtinIdx = builtinValues.indexOf(v);
+    const custom = builtinIdx === -1 ? customList.find(o=>o.value===v) : null;
+    const upDisabled = i === 0 ? 'disabled' : '';
+    const downDisabled = i === order.length - 1 ? 'disabled' : '';
+    return `<div class="option-chip" data-value="${escapeAttr(v)}" data-builtin-idx="${builtinIdx}" data-custom-id="${custom ? custom.id : ''}">
+      <button type="button" class="chip-move-btn" data-dir="-1" ${upDisabled} title="上へ移動">↑</button>
+      <button type="button" class="chip-move-btn" data-dir="1" ${downDisabled} title="下へ移動">↓</button>
+      <span>${escapeAttr(v)}</span>
+      <button type="button" class="chip-delete-btn">削除</button>
+    </div>`;
+  }).join('');
+  listEl.querySelectorAll('.chip-move-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(btn.disabled) return;
+      const chip = btn.closest('.option-chip');
+      moveFn(chip.dataset.value, parseInt(btn.dataset.dir));
+    });
+  });
+  listEl.querySelectorAll('.chip-delete-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const chip = btn.closest('.option-chip');
+      const builtinIdx = parseInt(chip.dataset.builtinIdx);
+      if(builtinIdx !== -1) hideBuiltinOption(type, builtinIdx);
+      else deleteCustomOption(type, chip.dataset.customId);
+    });
+  });
+}
+
+function renderOptionList(type, listEl){
+  if(type === 'spec'){
+    renderReorderableChips(listEl, getEffectiveSpecOrder(), SPEC_OPTIONS.map(o=>o.value), customOptions.spec, moveSpecOption, 'spec');
+    return;
+  }
+  if(type === 'dept'){
+    renderReorderableChips(listEl, getEffectiveDeptOrder(), DEPT_OPTIONS, customOptions.dept, moveDeptOption, 'dept');
+    return;
+  }
+}
+
+function refreshOptionUI(type){
+  document.querySelectorAll(`.option-manager[data-target="${type}"] .option-list`).forEach(el=>renderOptionList(type, el));
+
+  if(type === 'spec'){
+    document.querySelectorAll('.spec-select').forEach(sel=>{
+      const prev = sel.value;
+      sel.innerHTML = buildSpecOptionsHTML();
+      if([...sel.options].some(o=>o.value===prev)) sel.value = prev;
+      const stepBody = sel.closest('.step-body');
+      const paperSelect = stepBody ? stepBody.querySelector('.paper-select') : null;
+      if(paperSelect && sel.value !== '__other__'){
+        const papers = getPapersForSpec(sel.value);
+        const prevPaper = paperSelect.value;
+        paperSelect.innerHTML = buildPaperOptionsHTML(papers);
+        if(papers.includes(prevPaper)) paperSelect.value = prevPaper;
+      }
+      const paperManager = stepBody ? stepBody.querySelector('.paper-manager') : null;
+      if(paperManager && paperManager.style.display !== 'none'){
+        renderPaperList(stepBody);
+      }
+    });
+  } else if(type === 'dept'){
+    const sel = document.getElementById('deptGroup');
+    const prev = sel.value;
+    sel.innerHTML = buildDeptOptionsHTML();
+    if([...sel.options].some(o=>o.value===prev)) sel.value = prev;
+  }
+  render();
+}
+
+function addItem(){
+  itemCounter++;
+  const id = itemCounter;
+  const div = document.createElement('div');
+  div.className = 'item-block';
+  div.dataset.id = id;
+  div.dataset.sizeMode = 'rect';
+  div.dataset.headingMode = 'data';
+  div.innerHTML = `
+    <div class="item-header">
+      <span class="item-title">入稿データ</span>
+      <button type="button" class="remove-btn" onclick="removeItem(this)">✕ 削除</button>
+    </div>
+
+    <div class="step-section revealed" data-step="heading">
+      <div class="step-summary" onclick="toggleStepCollapse(this)">
+        <span class="step-summary-label">見出し</span>
+        <span class="step-summary-value"></span>
+        <span class="step-summary-edit">編集</span>
+      </div>
+      <div class="step-body">
+        <div class="field">
+          <label class="field-label">見出し</label>
+          <div class="size-toggle" style="margin-bottom:8px;">
+            <button type="button" class="heading-mode-btn active" data-mode="data" onclick="setHeadingMode(this,'data')">データ名</button>
+            <button type="button" class="heading-mode-btn" data-mode="folder" onclick="setHeadingMode(this,'folder')">フォルダ名</button>
+          </div>
+          <input type="text" class="heading-value" placeholder="例：什器パネル_...">
+        </div>
+        <button type="button" class="step-next-btn" onclick="advanceStep(this)">次へ</button>
+      </div>
+    </div>
+
+    <div class="step-section" data-step="spec">
+      <div class="step-summary" onclick="toggleStepCollapse(this)">
+        <span class="step-summary-label">仕様</span>
+        <span class="step-summary-value"></span>
+        <span class="step-summary-edit">編集</span>
+      </div>
+      <div class="step-body">
+        <div class="row2">
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label">仕様</label>
+              <button type="button" class="panel-edit-btn small" onclick="toggleSpecManager(this)">仕様を編集</button>
+            </div>
+            <select class="spec-select">${buildSpecOptionsHTML()}</select>
+          </div>
+          <div class="field paper-select-wrap">
+            <div class="field-label-row">
+              <label class="field-label">用紙</label>
+              <button type="button" class="panel-edit-btn small" onclick="togglePaperManager(this)">用紙を編集</button>
+            </div>
+            <select class="paper-select">${buildPaperOptionsHTML(getPapersForSpec(getFirstVisibleSpec()))}</select>
+          </div>
+        </div>
+        <div class="sub-inputs spec-other-wrap">
+          <div class="field"><input type="text" class="spec-other-text" placeholder="仕様（自由入力）"></div>
+          <div class="field"><input type="text" class="spec-other-paper" placeholder="用紙（自由入力）"></div>
+        </div>
+        <div class="option-manager" data-target="spec" style="display:none;">
+          <div class="option-list"></div>
+          <button type="button" class="add-option-btn" onclick="toggleOptionForm(this)">＋ 新しい仕様を追加</button>
+          <div class="option-form"></div>
+        </div>
+        <div class="paper-manager" style="display:none;">
+          <div class="paper-list"></div>
+          <button type="button" class="add-option-btn" onclick="togglePaperForm(this)">＋ 新しい用紙を追加</button>
+          <div class="paper-form"></div>
+        </div>
+        <div class="field">
+          <label class="field-label">パネルスタンド</label>
+          <select class="stand-select">
+            <option value="none">無し</option>
+            <option value="stand">有り</option>
+          </select>
+        </div>
+        <button type="button" class="step-next-btn" onclick="advanceStep(this)">次へ</button>
+      </div>
+    </div>
+
+    <div class="step-section" data-step="counts">
+      <div class="step-summary" onclick="toggleStepCollapse(this)">
+        <span class="step-summary-label">個数・テープ</span>
+        <span class="step-summary-value"></span>
+        <span class="step-summary-edit">編集</span>
+      </div>
+      <div class="step-body">
+        <div class="row3">
+          <div class="field">
+            <label class="field-label">デザイン種類数</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-step="-1">－</button>
+              <input type="number" class="design-count" value="1" min="1">
+              <button type="button" class="stepper-btn" data-step="1">＋</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">各枚数</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" data-step="-1">－</button>
+              <input type="number" class="sheet-count" value="1" min="1">
+              <button type="button" class="stepper-btn" data-step="1">＋</button>
+            </div>
+          </div>
+          <div class="field"><label class="field-label">裏面に両面テープ</label>
+            <select class="tape-select">
+              <option value="none">不要</option>
+              <option value="ロ">ロの字</option>
+              <option value="日">日の字</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="step-next-btn" onclick="advanceStep(this)">次へ</button>
+      </div>
+    </div>
+
+    <div class="step-section" data-step="size">
+      <div class="step-summary" onclick="toggleStepCollapse(this)">
+        <span class="step-summary-label">サイズ</span>
+        <span class="step-summary-value"></span>
+        <span class="step-summary-edit">編集</span>
+      </div>
+      <div class="step-body">
+        <div class="field">
+          <label class="field-label">サイズ</label>
+          <div class="size-toggle">
+            <button type="button" class="size-mode-btn active" data-mode="rect" onclick="setItemSizeMode(this,'rect')">W×H</button>
+            <button type="button" class="size-mode-btn" data-mode="circle" onclick="setItemSizeMode(this,'circle')">径</button>
+            <button type="button" class="size-mode-btn" data-mode="free" onclick="setItemSizeMode(this,'free')">自由入力</button>
+          </div>
+          <div class="row2 size-rect">
+            <input type="text" class="size-w" placeholder="W (mm)">
+            <input type="text" class="size-h" placeholder="H (mm)">
+          </div>
+          <div class="size-circle" style="display:none;">
+            <input type="text" class="size-r" placeholder="径 (mm)">
+          </div>
+          <div class="size-free" style="display:none;">
+            <input type="text" class="size-free-text" placeholder="例：A7">
+          </div>
+        </div>
+        <button type="button" class="step-next-btn" onclick="advanceStep(this)">完了</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('itemsContainer').appendChild(div);
+  renderOptionList('spec', div.querySelector('.option-manager[data-target="spec"] .option-list'));
+
+  div.querySelector('.spec-select').addEventListener('change', (e)=>{
+    const other = e.target.value === '__other__';
+    div.querySelector('.spec-other-wrap').classList.toggle('show', other);
+    const paperWrap = div.querySelector('.paper-select-wrap');
+    if(other){
+      paperWrap.style.display = 'none';
+    } else {
+      paperWrap.style.display = '';
+      div.querySelector('.paper-select').innerHTML = buildPaperOptionsHTML(getPapersForSpec(e.target.value));
+    }
+    const paperManager = div.querySelector('.paper-manager');
+    if(paperManager && paperManager.style.display !== 'none'){
+      renderPaperList(div);
+    }
+    render();
+  });
+  div.querySelectorAll('input, select').forEach(el=>{
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+  div.querySelectorAll('.stepper-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const input = btn.parentElement.querySelector('input[type=number]');
+      const step = parseInt(btn.dataset.step);
+      const min = input.min !== '' ? parseInt(input.min) : -Infinity;
+      let val = (parseInt(input.value) || 0) + step;
+      if(val < min) val = min;
+      input.value = val;
+      render();
+    });
+  });
+
+  renumberItems();
+  render();
+}
+
+function completeAndCollapse(section){
+  section.dataset.completed = 'true';
+  section.classList.add('collapsed');
+  const editLabel = section.querySelector('.step-summary-edit');
+  if(editLabel) editLabel.textContent = '編集';
+  updateStepSummary(section);
+  revealNextStep(section);
+}
+
+function revealNextStep(section){
+  let next = section.nextElementSibling;
+  while(next && !next.classList.contains('step-section')) next = next.nextElementSibling;
+  if(next) next.classList.add('revealed');
+}
+
+function advanceStep(btn){
+  completeAndCollapse(btn.closest('.step-section'));
+  render();
+}
+
+function toggleStepCollapse(el){
+  const section = el.closest('.step-section');
+  const editLabel = section.querySelector('.step-summary-edit');
+  if(section.classList.contains('collapsed')){
+    section.classList.remove('collapsed');
+    if(editLabel) editLabel.textContent = '閉じる';
+  } else {
+    section.classList.add('collapsed');
+    if(editLabel) editLabel.textContent = '編集';
+    updateStepSummary(section);
+  }
+}
+
+function updateStepSummary(section){
+  const valueEl = section.querySelector('.step-summary-value');
+  if(!valueEl) return;
+  const type = section.dataset.step;
+  if(type === 'heading'){
+    const block = section.closest('.item-block');
+    const modeLabel = block.dataset.headingMode === 'folder' ? 'フォルダ名' : 'データ名';
+    const v = section.querySelector('.heading-value').value.trim();
+    valueEl.textContent = v ? (modeLabel + '：' + v) : '（未入力）';
+  } else if(type === 'spec'){
+    const specSelect = section.querySelector('.spec-select');
+    const standSelect = section.querySelector('.stand-select');
+    const standText = standSelect && standSelect.value === 'stand' ? '／パネルスタンド有り' : '';
+    if(specSelect.value === '__other__'){
+      const t = section.querySelector('.spec-other-text').value.trim();
+      const p = section.querySelector('.spec-other-paper').value.trim();
+      valueEl.textContent = (t || 'その他（自由入力）') + (p ? '／' + p : '') + standText;
+    } else {
+      const paperSelect = section.querySelector('.paper-select');
+      const paperText = paperSelect && paperSelect.value ? '／' + paperSelect.value : '';
+      valueEl.textContent = specSelect.value + paperText + standText;
+    }
+  } else if(type === 'counts'){
+    const design = section.querySelector('.design-count').value || '1';
+    const sheet = section.querySelector('.sheet-count').value || '1';
+    const tapeSelect = section.querySelector('.tape-select');
+    const tapeLabel = tapeSelect.options[tapeSelect.selectedIndex].textContent;
+    valueEl.textContent = 'デザイン' + design + '種 × 各' + sheet + '枚／テープ：' + tapeLabel;
+  } else if(type === 'size'){
+    const block = section.closest('.item-block');
+    const sizeMode = block.dataset.sizeMode;
+    let sizeText = '';
+    if(sizeMode === 'rect'){
+      const w = section.querySelector('.size-w').value.trim();
+      const h = section.querySelector('.size-h').value.trim();
+      if(w || h) sizeText = 'W' + (w||'000') + 'mm×H' + (h||'000') + 'mm';
+    } else if(sizeMode === 'circle'){
+      const r = section.querySelector('.size-r').value.trim();
+      if(r) sizeText = '径' + r + 'mm';
+    } else {
+      sizeText = section.querySelector('.size-free-text').value.trim();
+    }
+    valueEl.textContent = sizeText || '（未入力）';
+  }
+}
+
+function removeItem(btn){
+  const block = btn.closest('.item-block');
+  block.remove();
+  renumberItems();
+  render();
+}
+
+function renumberItems(){
+  document.querySelectorAll('.item-block').forEach((block, i)=>{
+    block.querySelector('.item-title').textContent = '入稿データ ' + (i+1);
+  });
+}
+
+function setHeadingMode(btn, mode){
+  const block = btn.closest('.item-block');
+  block.dataset.headingMode = mode;
+  block.querySelectorAll('.heading-mode-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  render();
+}
+
+function setItemSizeMode(btn, mode){
+  const block = btn.closest('.item-block');
+  block.dataset.sizeMode = mode;
+  block.querySelectorAll('.size-mode-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  block.querySelector('.size-rect').style.display = mode==='rect' ? 'grid' : 'none';
+  block.querySelector('.size-circle').style.display = mode==='circle' ? 'block' : 'none';
+  block.querySelector('.size-free').style.display = mode==='free' ? 'block' : 'none';
+  render();
+}
+
+function val(id){ return document.getElementById(id).value.trim(); }
+function toggleSub(wrapId, show){
+  document.getElementById(wrapId).classList.toggle('show', show);
+}
+
+document.getElementById('deptGroup').innerHTML = buildDeptOptionsHTML();
+renderOptionList('dept', document.querySelector('.option-manager[data-target="dept"] .option-list'));
+document.getElementById('deptGroup').addEventListener('change', (e)=>{
+  toggleSub('deptOtherWrap', e.target.value === '__other__');
+  render();
+});
+
+document.getElementById('receiveGroup').addEventListener('change', ()=>{
+  const v = document.querySelector('input[name=receive]:checked').value;
+  toggleSub('pickupWrap', v==='pickup');
+  toggleSub('mailWrap', v==='mail');
+  render();
+});
+
+document.querySelectorAll('.panel input, .panel textarea, .panel select').forEach(el=>{
+  if(el.closest('#itemsContainer')) return;
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+
+function buildItemText(block){
+  const headingMode = block.dataset.headingMode;
+  const headingValue = block.querySelector('.heading-value').value.trim() || '（未入力）';
+  const headingLabel = headingMode === 'folder' ? 'フォルダ名' : 'データ名';
+
+  const specSelect = block.querySelector('.spec-select');
+  let specText, paperText;
+  if(specSelect.value === '__other__'){
+    specText = block.querySelector('.spec-other-text').value.trim() || '（仕様未入力）';
+    paperText = block.querySelector('.spec-other-paper').value.trim() || '（用紙未入力）';
+  } else {
+    specText = specSelect.value;
+    const paperSelect = block.querySelector('.paper-select');
+    paperText = (paperSelect && paperSelect.value) || '（用紙未入力）';
+  }
+
+  const designCount = parseInt(block.querySelector('.design-count').value) || 1;
+  const sheetCount = parseInt(block.querySelector('.sheet-count').value) || 1;
+  let countText;
+  if(designCount <= 1){
+    countText = sheetCount + '枚';
+  } else {
+    countText = 'デザイン' + designCount + '種を各' + sheetCount + '枚ずつ';
+  }
+
+  const sizeMode = block.dataset.sizeMode;
+  let sizeText = '';
+  if(sizeMode === 'rect'){
+    const w = block.querySelector('.size-w').value.trim();
+    const h = block.querySelector('.size-h').value.trim();
+    if(w || h) sizeText = 'W' + (w||'000') + 'mm×H' + (h||'000') + 'mm';
+  } else if(sizeMode === 'circle'){
+    const r = block.querySelector('.size-r').value.trim();
+    if(r) sizeText = '径' + r + 'mm';
+  } else {
+    sizeText = block.querySelector('.size-free-text').value.trim();
+  }
+
+  const tape = block.querySelector('.tape-select').value;
+  let tapeLine = '';
+  if(tape === 'ロ') tapeLine = '※裏面にロの字に両面テープを貼ってください';
+  if(tape === '日') tapeLine = '※裏面に日の字に両面テープを貼ってください';
+
+  const standSelect = block.querySelector('.stand-select');
+  const standValue = standSelect ? standSelect.value : 'none';
+
+  let lines = [];
+  lines.push('【' + headingLabel + '】' + headingValue);
+  lines.push('【仕様】' + specText);
+  lines.push('【用紙】' + paperText);
+  if(standValue === 'stand') lines.push('【パネルスタンド】有り');
+  lines.push('【個数】' + countText);
+  if(sizeText) lines.push('【サイズ】' + sizeText);
+  if(tapeLine) lines.push(tapeLine);
+  return lines.join('\n');
+}
+
+function buildBody(){
+  const toName = val('toName') || '＿＿';
+  const senderShortName = val('senderShortName') || '＿＿';
+  const gigaUrl = val('gigaUrl') || '（URL未入力）';
+
+  const deptValue = document.getElementById('deptGroup').value;
+  const deptText = deptValue === '__other__' ? (val('deptOtherText') || '（経費部門未入力）') : deptValue;
+  const receiveChecked = document.querySelector('input[name=receive]:checked').value;
+  const notes = val('notes');
+
+  const itemBlocks = Array.from(document.querySelectorAll('.item-block')).map(buildItemText);
+
+  let lines = [];
+  lines.push(toName + '様');
+  lines.push('');
+  lines.push('お世話になっております、COCデザイナーの' + senderShortName + 'です。');
+  lines.push('');
+  lines.push('表題の件につきまして、手配をお願いしたく入稿データをご送付いたします。');
+  lines.push('詳細は下記に記載しておりますので、ご確認のうえご対応いただけますと幸いです。');
+  lines.push('');
+  lines.push('・・・・・・・・・・・・・・・・・・・・・・・・・・');
+  lines.push('');
+  lines.push('【入稿データ ダウンロードURL】');
+  lines.push(gigaUrl);
+  lines.push('');
+
+  if(itemBlocks.length === 0){
+    lines.push('（項目が未入力です）');
+  } else {
+    lines.push(itemBlocks.join('\n\n'));
+  }
+  lines.push('');
+  lines.push('【経費部門】' + deptText);
+
+  if(receiveChecked === 'pickup'){
+    lines.push('【受け取り方法】店頭受け取り');
+    const store = val('pickupStore');
+    const dt = val('pickupDatetime');
+    if(store) lines.push('【店舗名】' + store);
+    if(dt) lines.push('【日時】' + dt);
+  } else {
+    lines.push('【受け取り方法】郵送');
+    const addr = val('mailAddress'), name2 = val('mailToName'), tel = val('mailTel'), date2 = val('mailDate');
+    if(addr) lines.push('【送付先住所】' + addr);
+    if(name2) lines.push('【宛名】' + name2);
+    if(tel) lines.push('電話番号：' + tel);
+    if(date2) lines.push('【希望お届け日】' + date2);
+  }
+
+  lines.push('【備考】' + notes);
+
+  lines.push('');
+  lines.push('・・・・・・・・・・・・・・・・・・・・・・・・・・');
+  lines.push('');
+  lines.push('ご不明な点やデータの不備などがございましたら、いつでもご連絡ください。');
+  lines.push('それでは引き続きどうかよろしくお願いいたします。');
+
+  return lines.join('\n');
+}
+
+const PREFECTURE_PATTERN = /(北海道|東京都|京都府|大阪府|(?:青森|岩手|宮城|秋田|山形|福島|茨城|栃木|群馬|埼玉|千葉|神奈川|新潟|富山|石川|福井|山梨|長野|岐阜|静岡|愛知|三重|滋賀|兵庫|奈良|和歌山|鳥取|島根|岡山|広島|山口|徳島|香川|愛媛|高知|福岡|佐賀|長崎|熊本|大分|宮崎|鹿児島|沖縄)県)/;
+
+function extractPrefecture(address){
+  if(!address) return '';
+  const m = address.match(PREFECTURE_PATTERN);
+  return m ? m[0] : '';
+}
+
+function buildSubject(){
+  const itemBlocks = document.querySelectorAll('.item-block');
+  const firstHeading = itemBlocks.length ? itemBlocks[0].querySelector('.heading-value').value.trim() : '';
+  let label = '入稿データのご送付';
+  if(firstHeading){
+    label += itemBlocks.length > 1 ? '（' + firstHeading + ' 他）' : '（' + firstHeading + '）';
+  }
+
+  const parts = [];
+  if(itemBlocks.length) parts.push(itemBlocks.length + '件');
+
+  const receiveChecked = document.querySelector('input[name=receive]:checked');
+  if(receiveChecked && receiveChecked.value === 'pickup'){
+    const dt = val('pickupDatetime');
+    const store = val('pickupStore');
+    if(dt) parts.push(dt);
+    if(store) parts.push(store);
+  } else {
+    const date2 = val('mailDate');
+    const pref = extractPrefecture(val('mailAddress'));
+    if(date2) parts.push(date2);
+    if(pref) parts.push(pref);
+  }
+
+  if(parts.length) label += '【' + parts.join('／') + '】';
+  return label;
+}
+
+function render(){
+  document.getElementById('output').textContent = buildBody();
+  document.getElementById('subject-text').textContent = '件名：' + buildSubject();
+}
+
+function copyEmail(){
+  navigator.clipboard.writeText(buildBody()).then(()=>{
+    const msg = document.getElementById('copiedMsg');
+    msg.classList.add('show');
+    setTimeout(()=>msg.classList.remove('show'), 1600);
+  });
+}
+
+function copySubject(){
+  navigator.clipboard.writeText(buildSubject()).then(()=>{
+    const msg = document.getElementById('subjectCopiedMsg');
+    msg.classList.add('show');
+    setTimeout(()=>msg.classList.remove('show'), 1600);
+  });
+}
+
+function openGmail(){
+  const subject = encodeURIComponent(buildSubject());
+  const body = encodeURIComponent(buildBody());
+  const url = 'https://mail.google.com/mail/?view=cm&fs=1&su=' + subject + '&body=' + body;
+  window.open(url, '_blank');
+}
+
+addItem();
+</script>
+</body>
+</html>
